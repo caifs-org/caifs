@@ -82,6 +82,10 @@ run_hook() {
         # do not pollute subsequent targets on the same run
         export CAIFS_TARGET="$target"
         (
+            # Since CAIFS can't control what kind of error handling happens in a hook script, set the shell to at least
+            # fail immediately on error. This will cause any errors to not be missed and the hook script being reported
+            # as OK, when it was not
+            set -e
             TMP_DIR=$(mktemp -d)
             cd "${TMP_DIR}" || exit
 
