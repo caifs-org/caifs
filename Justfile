@@ -22,10 +22,11 @@ download-shunit:
     rm -rf shunit2-${SHUNIT2_VERSION}
 
 [script]
-test-in-docker:
+[arg('no-cache', long, value="--no-cache")]
+test-in-docker no-cache="":
     docker build \
     --progress=plain \
-    --no-cache \
+    {{ no-cache }} \
      -f Dockerfile.test \
      .
 

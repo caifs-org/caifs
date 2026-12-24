@@ -1,7 +1,10 @@
 #!/bin/sh
 # shellcheck disable=all
+echo "\n\nWorking in $(dirname $0)\n\n"
 
-. ./$(dirname $0)/../src/lib/caifs/utils.sh
+BINDIR="$(cd "$(dirname "$0")/../src/bin" && pwd)"
+. "$BINDIR"/../lib/caifs/utils.sh
+. "$BINDIR"/../lib/caifs/hooks.sh
 
 oneTimeSetUp() {
     TEST_USER=${TEST_USER:-$TEST_USER}
@@ -426,7 +429,7 @@ EOF
 
     DRY_RUN=1
     assertSame "The function generic shouldn't exist prior to running hooks" "1" "$is_function_rc"
-    run_hook "$TMPDIR/my-collection" "target1" "pre"
+    run_hook "target1" "$TMPDIR/my-collection" "pre"
 
     type "generic" 2>/dev/null | grep -q 'function'
     is_function_rc=$?
@@ -448,4 +451,21 @@ test_ownership_link() {
     :
 }
 
+
+test_error_in_hook_script() {
+        _touchpath "$TMPDIR/my-collection/target1/hooks/pre.sh"
+
+    cat << EOF > $TMPDIR/my-collection/target1/hooks/pre.sh
+generic() {
+  exit 1
+
+  exit 0
+}
+EOF
+
+    run_hook "target1" "$TMPDIR/my-collection" "pre"
+    hook_rc=$?
+
+    assertSame "The hook script should exit immediately with exit code 1" "1" "$hook_rc"
+}
 . ./shunit2/shunit2
