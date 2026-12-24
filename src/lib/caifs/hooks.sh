@@ -1,4 +1,4 @@
-BINDIR=$(dirname "$0")
+BINDIR=${BINDIR:-$(dirname "$0")}
 . "${BINDIR}"/../lib/caifs/utils.sh
 . "${BINDIR}"/../lib/caifs/installers.sh
 
@@ -112,7 +112,9 @@ run_hook() {
             #cd - || exit
             rm -rf "${TMP_DIR}"
         )
+        _hook_rc=$?
         unset CAIFS_TARGET
+        return "$_hook_rc"
 
     else
         log_debug "$_func No ${hook_type}-hook found for target '$target'. Ignoring"

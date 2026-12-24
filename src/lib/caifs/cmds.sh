@@ -1,4 +1,4 @@
-BINDIR=$(dirname "$0")
+BINDIR=${BINDIR:-$(dirname "$0")}
 . "${BINDIR}"/../lib/caifs/utils.sh
 . "${BINDIR}"/../lib/caifs/links.sh
 . "${BINDIR}"/../lib/caifs/hooks.sh
@@ -28,6 +28,11 @@ cmd_remove() {
 
                 remove_target_links "${caifs_collection}" "${target}" "${link_root}"
                 run_remove_hook "$target" "${caifs_collection}"
+                rm_hook_rc=$?
+
+                if [ "$rm_hook_rc" -ne "0" ]; then
+                    log_error "Running rm.sh for target=$target in $caifs_collection failed with $rm_hook_rc" "$rm_hook_rc"
+                fi
 
             done
         fi
@@ -78,10 +83,20 @@ cmd_add() {
                 fi
 
                 run_pre_hook "$t" "$caifs_collection"
+                pre_hook_rc=$?
+
+                if [ "$pre_hook_rc" -ne "0" ]; then
+                    log_error "Running pre.sh for target=$t in $caifs_collection failed with $pre_hook_rc" "$pre_hook_rc"
+                fi
 
                 create_target_links "$target" "$caifs_collection" "${link_root}"
 
                 run_post_hook "$t" "$caifs_collection"
+                post_hook_rc=$?
+
+                if [ "$post_hook_rc" -ne "0" ]; then
+                    log_error "Running post.sh for target=$t in $caifs_collection failed with $post_hook_rc" "$post_hook_rc"
+                fi
             done
         fi
 

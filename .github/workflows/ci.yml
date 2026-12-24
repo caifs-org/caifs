@@ -42,7 +42,7 @@ jobs:
       # Runs a single command using the runners shell
       - name: Run the tests
         run: |
-          just test-in-docker
+          just test-in-docker --no-cache
 
       - name: Set the default docker tag, depending on branch name
         run: |

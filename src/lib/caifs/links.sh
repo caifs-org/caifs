@@ -1,4 +1,4 @@
-BINDIR=$(dirname "$0")
+BINDIR=${BINDIR:-$(dirname "$0")}
 . "${BINDIR}"/../lib/caifs/utils.sh
 
 
